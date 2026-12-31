@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>在海浪叫醒你之前 · 海岸来客</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#212344;--teal:#16586a;--milk:#fff4d6;--gold:#ffca63;--border:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
+html,body{margin:0;background:#171c46;color:var(--ink);font:16px/1.55 "Microsoft YaHei","PingFang SC",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;border:none;background:none;font-weight:700;min-height:44px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #048aa1;outline-offset:2px}
+button:active{transform:translateY(2px)}
+canvas{display:block;image-rendering:pixelated}
+#app{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:grid;align-items:end;overflow:hidden;padding:clamp(100px,26svh,300px) 16px clamp(22px,5svh,64px)}
+#app.home{padding:0;min-height:max(480px,100svh)}
+#scene{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#161944}
+#sea{width:100%;height:100%;position:absolute}
+#app:not(.home) #sea{height:clamp(475px,95svh,1150px);top:calc(clamp(100px,26svh,300px) - clamp(315px,63svh,763px))}
+#scene:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,#15143b99 85%);pointer-events:none}.home #scene:after{display:none}
+#pause{position:absolute;z-index:2;top:10px;right:10px;display:grid;place-content:center;width:44px;color:#fff7d4;opacity:.88;filter:drop-shadow(2px 2px #201e4a)}
+#pause:before{content:"";width:4px;height:13px;border-inline:4px solid}
+#pause.off:before{border:8px solid transparent;border-left:12px solid;width:0;height:0;transform:translateX(5px)}
+#pause:focus-visible{outline-color:#ffdb83}
+.home #screen{position:absolute;inset:0}
+#logo{width:min(86vw,780px,105svh);height:auto;margin:auto}
+#cover{position:absolute;inset:7% 0 auto;text-align:center;color:#fff1c5;filter:drop-shadow(0 3px #292149)}
+#cover h1{margin:0}#intro{margin:clamp(8px,1.5vh,24px) 0 0;font-weight:700;letter-spacing:.28em;font-size:clamp(14px,1.4vw,19px);color:#fff8d7}
+#start{position:absolute;top:79%;left:50%;transform:translate(-50%,-50%);width:min(280px,72vw);filter:drop-shadow(0px 6px #241e40)}
+.action{background:var(--ink);padding:4px;clip-path:var(--border);color:#422847;min-width:145px}
+.action span{display:flex;align-items:center;justify-content:center;gap:14px;padding:9px 18px 11px;background:#ffc35d;clip-path:var(--border);box-shadow:inset 0 4px #fff6bc,inset 0 -5px #ce6643,inset -4px 0 #ee9246,inset 4px 0 #ffdf84;min-height:44px}
+.action span:before{content:"";background:currentColor;clip-path:polygon(0 0,33% 0,33% 17%,66% 17%,66% 33%,100% 33%,100% 67%,66% 67%,66% 83%,33% 83%,33% 100%,0 100%);width:10px;height:15px}
+.action:focus-visible{background:#1199bf}
+.action:hover span,.action:focus-visible span{background:#ffda72}
+#start button{font-size:22px;letter-spacing:.16em;width:100%}#start span{padding:12px 16px 15px;gap:20px}
+#screen{width:100%;min-width:0}
+#box{width:min(100%,730px);margin:auto;filter:drop-shadow(0 6px #151a3d) drop-shadow(0 10px 1px #10153355)}
+.rim{padding:4px;clip-path:var(--border);background:#161a3d}
+.paper{padding:clamp(16px,3.8vw,30px);background:#fff6dc;box-shadow:inset 0 0 0 4px #fffce9,inset 0 0 0 7px #e9bb78;clip-path:var(--border)}
+.bar,.foot{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.tag{font-size:15px;color:var(--teal);font-weight:800;letter-spacing:.05em;display:flex;align-items:center;gap:9px}
+.tag:before{content:"";width:16px;height:16px;background:#cd624c;clip-path:polygon(40% 0,60% 0,60% 26%,75% 26%,75% 40%,100% 40%,100% 60%,75% 60%,75% 75%,60% 75%,60% 100%,40% 100%,40% 75%,25% 75%,25% 60%,0 60%,0 40%,25% 40%,25% 25%,40% 25%)}
+.count{display:flex;align-items:center;gap:6px;font:bold 15px monospace}
+.count i{width:10px;height:10px;border:2px solid #634463;background:#f5dfb0;transform:rotate(45deg)}.count i.passed{background:#e9783e}.count i.here{border-color:#215067;background:#4ac4bf}
+.lines{margin:13px 0 18px;font-weight:500;font-size:clamp(16px,1.8vw,19px);line-height:1.72;overflow-wrap:anywhere}
+.lines p{margin:4px 0}.lines .ambient{color:#546582;font-size:.92em;letter-spacing:.12em}
+.choices{display:grid;gap:8px}.choices.short{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{background:#fffdf2;text-align:left;padding:9px 13px;line-height:1.5;font-weight:600;border:2px solid #b28a67;box-shadow:0 2px #c69368;display:flex;gap:12px;align-items:center;border-radius:4px;min-width:0;overflow-wrap:anywhere}
+.opt b{background:#23596a;min-width:26px;text-align:center;color:white;font:bold 16px/26px monospace}.opt[aria-pressed=true]{background:#fbe1a4;border-color:#a75a36}
+@media(hover:hover){.opt:hover{background:#ffecb6;border-color:#aa542e}.quiet:hover{text-decoration:underline}}
+.opt:focus-visible{background:#ffecb6}
+.foot{margin-top:14px;flex-wrap:wrap}.quiet{font-size:15px;color:#435074;padding:5px}
+input,select,textarea{width:100%;border:2px solid #8b7869;background:#fffdf5;padding:12px;border-radius:3px;min-width:0;line-height:1.6}
+textarea{display:block;resize:vertical;min-height:125px}
+label,.note{font-size:14px;color:#505875;display:block;margin:8px 0 4px}
+#msg{color:#9a4127;margin:7px 0;font-weight:bold}#msg:empty{display:none}
+#again{margin:auto;display:block;font-size:14px}
+h2{font-size:clamp(22px,4vw,30px);margin:12px 0 0;color:#a24b36}
+@media(max-width:530px){
+#app{padding:clamp(94px,20svh,180px) 8px 18px}
+#app:not(.home) #sea{top:calc(clamp(94px,20svh,180px) - clamp(318px,63svh,763px))}
+#logo{width:95vw}#cover{top:12%}#intro{font-size:14px}
+#start button{font-size:19px}.opt{padding:9px 8px;gap:7px;font-size:15px}.paper{padding:17px}.lines{margin:10px 0 14px;line-height:1.6}
+.choices.short .opt{justify-content:center;gap:4px;padding-inline:3px}.short .opt b{display:none}
+.foot{gap:4px;margin-top:9px}.foot .action span{padding-inline:10px}.foot .action{min-width:122px}.tag{font-size:14px}
+}
+@media(max-height:520px) and (min-width:550px){#app.home{min-height:360px}#cover{top:3%}#logo{width:91svh}#intro{margin:2px}#start{top:82%}#start span{padding-block:6px}}
+
+#screen:focus{outline:none}
+#app:not(.home) #sea{height:clamp(470px,88svh,930px);top:clamp(-202px,-18svh,-92px);mask-image:linear-gradient(black 64%,transparent 97%)}
+#app:not(.home) #scene{background:linear-gradient(#331f63,#142555 60%,#141d40)}
+#app:not(.home) #scene:after{background:linear-gradient(transparent 22%,#15143b80 85%)}
+html.embed #app{min-height:640px;padding:145px 12px 20px}
+html.embed #app.home{padding:0}
+html.embed #app:not(.home) #sea{height:575px;top:-125px}
+html.embed #logo{width:min(91vw,630px)}
+@media(max-width:530px){
+ #app:not(.home) #sea{height:clamp(460px,78svh,720px);top:clamp(-158px,-17svh,-99px)}
+ html.embed #app{min-height:610px;padding:110px 8px 14px}
+ html.embed #app:not(.home) #sea{height:460px;top:-103px}
+}
+</style></head>
+<body>
+<main id="app" class="home">
+<div id="scene" aria-hidden="true"><canvas id="sea"></canvas></div>
+<button id="pause" type="button" aria-label="暂停海浪动画" title="暂停海浪动画"></button>
+<div id="screen" tabindex="-1"><noscript>请启用 JavaScript 后再打开问卷。</noscript></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+
+// 海岸的静态图层只在窗口大小或天色变化时绘制。
+const sea=$('sea'),g=sea.getContext('2d'),bg=document.createElement('canvas'),b=bg.getContext('2d');
+let W,H=288,h=152,cx,lx,seed,stars=[],waves=[],t=0,raf,late=false;
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function R(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const rand=n=>Math.floor(R()*n);
+function rect(x,y,w,d,col,k=b){k.fillStyle=col;k.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(d))}
+function dot(x,y,c){rect(x,y,1,1,c)}
+function grad(y,d,colors){let fill=b.createLinearGradient(0,y,0,y+d);colors.forEach(([off,c])=>fill.addColorStop(off,c));rect(0,y,W,d,fill)}
+function orb(x,y,r,c){for(let i=-r;i<=r;i++){let a=Math.round(Math.sqrt(r*r-i*i));rect(x-a,y+i,2*a+1,1,c)}}
+function cloud(x,y,w,z){
+ let colors=z?['#ad759d','#db889a','#ffab95','#ffd394']:['#665797','#835f9f','#ad6fa4','#f7a298']
+ let bumps=Array.from({length:12},()=>[rand(w),rand(w*.13)+3])
+ for(let i=0;i<w;i+=2){
+  let a=Math.max(...bumps.map(([m,r])=>Math.sqrt(Math.max(0,r*r-(m-i)*(m-i)))))|0
+  a=Math.floor(a*Math.min(1,i/12,(w-i)/12)/2)*2+1
+  rect(x+i,y-a,2,a,colors[1]);rect(x+i,y-2-a,2,2,colors[3]);rect(x+i,y-a,2,Math.min(a,3),colors[2])
+  if(a>6)rect(x+i,y-Math.floor(a*.45),2,Math.floor(a*.45),colors[0])
+ }
+ for(let i=0;i<10;i++)rect(x+rand(w)-6,y+rand(6),rand(w/3),1,colors[rand(3)])
+}
+function pine(x,y,size){
+ rect(x-1,y-size,2,size,'#25244c')
+ for(let i=1;i<size-2;i++){
+  let w=Math.floor(i*.24*(.63+(i%5)/9))+1
+  rect(x-w,y-size+i,w*2+1,1,'#1a254c')
+  if(i%4)rect(x-w,y-size+i,Math.max(1,w/2),1,'#285167')
+ }
+}
+function bank(x,y,w,d,colors){
+ for(let i=-d;i<=d;i++){
+  let r=Math.floor(w*Math.sqrt(1-i*i/(d*d)))
+  let j=rand(3)
+  rect(x-r+j,y+i,r*2,1,colors[0])
+  rect(x-r+j,y+i,Math.floor(r*(i<0?1.28:.77)),1,colors[1])
+  if(i<-d*.52)rect(x-r+j,y+i,r*1.75,1,colors[2])
+  if(i<-d*.8)rect(x-r+j,y+i,r*1.4,1,colors[3])
+ }
+}
+const rock=['#191e43','#33345a','#634267','#bc696c'],grass=['#122044','#1c3952','#316058','#669460']
+function beacon(x,y){
+ const ink='#27234d',tile='#ac4052',light='#ff9952'
+ rect(x-12,y-12,32,12,ink);rect(x-7,y-11,23,10,'#844159')
+ rect(x-6,y-8,4,5,'#ffb558');rect(x+11,y-8,3,5,'#ffb558')
+ for(let i=0;i<6;i++)rect(x-13+i,y-11-i,35-2*i,1,i===5?'#ffad5e':tile)
+ for(let i=0;i<=33;i++){
+  let r=5+Math.floor(i/10),red=i>=10&&i<18
+  rect(x-r-1,y-34+i,2*r+3,1,ink)
+  rect(x-r,y-34+i,r*2,1,red?'#9b364d':'#aa7190')
+  rect(x-r,y-34+i,r+1,1,red?'#f25749':'#ffda9b')
+  dot(x-r,y-34+i,red?'#ffa65d':'#fff5b9')
+ }
+ rect(x-9,y-2,19,3,ink);rect(x-2,y-8,5,8,ink);rect(x-4,y-28,2,4,ink);rect(x-4,y-15,2,3,ink)
+ rect(x-9,y-36,19,3,ink);rect(x-6,y-45,13,9,ink);rect(x-4,y-44,9,8,light);rect(x-3,y-43,5,6,'#fffdc6')
+ rect(x+2,y-44,1,8,ink);rect(x-10,y-38,21,1,ink);for(let j=-9;j<=9;j+=3)rect(x+j,y-38,1,3,ink)
+ for(let j=0;j<7;j++){rect(x-8+j,y-45-j,17-j*2,1,ink);if(j>0)rect(x-8+j,y-45-j,8-j,1,j===1?'#e54840':'#ff8253')}
+ rect(x,y-57,1,7,ink);rect(x+1,y-57,6,3,'#de474e');rect(x+5,y-56,5,2,'#ff8c59')
+ const glow=b.createRadialGradient(x,y-41,0,x,y-41,20);glow.addColorStop(0,'#ffed85bf');glow.addColorStop(.45,'#ffbd5140');glow.addColorStop(1,'#fff59200');rect(x-20,y-61,40,40,glow)
+}
+function landscape(){
+ W=Math.max(122,Math.round(sea.clientWidth/Math.max(1,sea.clientHeight)*H))
+ W=Math.min(1000,W);bg.width=sea.width=W;bg.height=sea.height=H
+ cx=Math.floor(W*.45);lx=Math.floor(W*.81);seed=27101;stars=[];waves=[]
+ grad(0,h,late?[[0,'#233671'],[.48,'#7caad0'],[.74,'#ffad8b'],[1,'#fff0a2']]:[[0,'#0e1544'],[.28,'#33307a'],[.52,'#775299'],[.73,'#dc7299'],[.9,'#ffaf76'],[1,'#ffdf8c']])
+ for(let i=0;i<W*.55;i++){let x=rand(W),y=rand(114);if(y<76&&x>W*.15&&x<W*.85&&R()<.77)continue;stars.push([x,y,rand(20),R()<.10])}
+ const glow=b.createRadialGradient(cx,h,10,cx,h,78);glow.addColorStop(0,'#fffa94ed');glow.addColorStop(.55,'#ffb94060');glow.addColorStop(1,'#ffba3000');rect(cx-80,h-80,160,80,glow)
+ for(let i=0;i<Math.max(6,W/40);i++){
+   let x=rand(W),y=rand(40)+95;if(Math.abs(x-cx)>31)rect(x,y,rand(20)+8,1,'#ffd08888')
+ }
+ cloud(-19,108,Math.floor(W*.24+20),0);cloud(lx+6,92,Math.floor(W*.22+15),0)
+ cloud(-15,128,Math.floor(W*.34+10),1);cloud(Math.floor(W*.63),128,Math.floor(W*.45),1)
+ let sun=h-(late?22:10)
+ orb(cx,sun,19,'#ffdd82');orb(cx,sun,17,'#fff8bf')
+ for(let i=0;i<8;i++)rect(cx-32+rand(42),sun+rand(11)+3,rand(28)+5,1,'#ffcf74')
+ for(let j=0;j<3;j++)for(let x=0;x<W;x+=2){
+  let d=Math.abs(x-cx),z=Math.min(.99,Math.max(0,(d-19)/34)),a=Math.floor(z*(10+Math.sin(x*.069+j*1.7)*6+4*Math.sin(x*.13-j*.75)+rand(2)-j*3))
+  if(a>0)rect(x,h-a,2,a,['#e78985','#ae6a8c','#70558b'][j])
+ }
+ grad(h,H-h,[[0,'#fc9b79'],[.09,'#af6793'],[.25,'#585598'],[.49,'#246092'],[.74,'#248099'],[1,'#83cdbe']])
+ for(let y=h;y<H;y++){
+  let r=(y-h),w=19+r*.19,x=cx+rand(9)-4
+  rect(x-rand(w),y,rand(w)+rand(w),1,r<20?'#ffcb76':'#fb947e')
+  rect(x-rand(w*.5),y,rand(w*.8)+1,1,r<25?'#fff5a8':'#ffbf78')
+  for(let i=0;i<W/17;i++){
+   let u=rand(W),col=Math.abs(u-cx)<w?['#ffe487','#fff0a4','#ff9380','#ffbb77'][rand(4)]:r<33?['#8c619e','#fa9188','#f6a38f','#705791'][rand(4)]:['#6696b6','#77cfcb','#374b83','#91e4d0'][rand(4)]
+   if(R()<.75)rect(u,y,rand(9)+1,1,col+'96')
+  }
+ }
+ for(let i=0;i<W*1.25;i++)waves.push([rand(W),rand(87)+h,rand(11),rand(24)])
+ // 树影、灯塔和礁石
+ for(let i=0;i<32;i++){
+  let x=lx+rand(W-lx+22)-19,y=h+9-rand(9)
+  if(x>lx+13||x<lx-12)pine(x,y-10,rand(14)+12)
+ }
+ for(let x=lx-20;x<W+10;x+=6)bank(x,h+8,12,16+rand(4),rock)
+ for(let x=lx-16;x<W+10;x+=6)bank(x,h-5,11,6+rand(4),grass)
+ beacon(lx,h-11)
+ for(let i=0;i<25;i++){
+  let x=lx-33+rand(W-lx+36);bank(x,h+13+rand(4),rand(9)+4,rand(9)+5,rock)
+ }
+ for(let i=0;i<32;i++)rect(lx-40+rand(W-lx+40),h+21+rand(6),rand(11),1,'#ffc3a0')
+ for(let i=0;i<28;i++){
+  let x=rand(W*.18);if(x<W*.12)pine(x,h+4,rand(20)+10)
+  bank(x,h+9,rand(10)+5,rand(10)+6,rock)
+ }
+ for(let i=0;i<7;i++)bank(rand(W*.25),h+23+rand(14),rand(10)+4,rand(5)+3,rock)
+ // 沙滩和浪花
+ for(let x=0;x<W;x++){
+  let y=shoreline(x),k=rand(4)
+  rect(x,y-7+k,1,100,'#86d7c7');rect(x,y-3+k,1,100,'#def9ce')
+  rect(x,y+2+k,1,100,'#d48a83');rect(x,y+7+k,1,100,'#ffc284')
+  rect(x,y+10+k,1,100,'#ffdb98');rect(x,y+18+k,1,100,'#f9b37b')
+ }
+ for(let i=0;i<W;i++){let x=rand(W),y=shoreline(x)+rand(32)+4;rect(x,y,rand(3)+1,1,R()<.48?'#ffe399':'#ce816f')}
+ for(let j=0;j<2;j++){
+  let flip=x=>j?W-x:x
+  for(let i=0;i<24;i++){
+   let x=rand(W*.21),y=H-x/(W*.21)*-32-18-rand(17)
+   bank(flip(x),y,rand(26)+15,rand(17)+17,i%4?grass:rock)
+  }
+  for(let i=0;i<W*.55;i++){
+   let x=rand(W*.21),y=H-10-rand(36)+x/(W*.21)*32
+   let col=['#132644','#184054','#286559','#4b9163'][rand(4)]
+   for(let q=0;q<rand(8)+5;q++)rect(flip(x+Math.floor(q/3)),y-q,2,2,col)
+   if(rand(13)===1){rect(flip(x),y-6,4,2,'#f67468');rect(flip(x)+1,y-7,2,3,'#ffe478')}
+  }
+ }
+ paint()
+}
+function shoreline(x){return Math.round(239+Math.sin(x*.05)*3+Math.sin(x*.11)*2+Math.sin(x*.023)*6)}
+function spark(x,y,len,col,k=g){rect(x-len,y,len*2+1,1,col,k);rect(x,y-len-1,1,len*2+3,col,k)}
+function paint(){
+ g.drawImage(bg,0,0)
+ for(let [x,y,n,p] of stars){let a=(n+t)%20;let c=a<5?'#fffad5':a<10?'#ffd99f':'#aba2d7'
+  if(p&&a<8)spark(x,y,a<4?2:1,c);else rect(x,y,1,1,c,g)
+ }
+ for(let [x,y,n,p] of waves){
+  let a=(p+t)%24;if(a>12||y>shoreline(x)-7||(y<h+25&&x>lx-41)||(y<h+39&&x<W*.25))continue
+  let l=1+Math.floor(Math.sin(a*.26)*n)
+  rect(x-l/2,y,l,1,Math.abs(cx-x)<30?'#fffbc3':y<h+36?'#ffcca9':'#a3e8db',g)
+ }
+ for(let i=0;i<3;i++){
+  let x=cx-30-i*9+Math.round(6*Math.sin(t*.03)),y=112+i%2*6-Math.floor(i/2)*4+Math.round(Math.sin(t*.15+i))
+  rect(x,y,2,1,'#392855',g)
+  for(let u=1;u<4;u++){let f=Math.round(u*(.4+.5*Math.sin(t*.42+i)));rect(x-u,y-f,1,1,'#392855',g);rect(x+1+u,y-f,1,1,'#392855',g)}
+ }
+ if(t%32<8)spark(lx-1,h-51,3,'#fffbb4')
+}
+function frame(ms){if(paused)return;let n=Math.floor(ms/165);if(t!==n&&!document.hidden){t=n;paint()}raf=requestAnimationFrame(frame)}
+function motion(){
+ cancelAnimationFrame(raf);$('pause').classList.toggle('off',paused);$('pause').title=paused?'播放海浪动画':'暂停海浪动画';$('pause').setAttribute('aria-label',$('pause').title)
+ if(!paused)raf=requestAnimationFrame(frame)
+}
+$('pause').onclick=()=>{paused=!paused;motion()}
+
+// 像素字标，保留系统中文字体回退。
+function logo(){
+ const k=$('logo').getContext('2d'),a=document.createElement('canvas'),s=a.getContext('2d',{willReadFrequently:true})
+ a.width=224;a.height=32
+ s.font='bold 23px SimHei,"Microsoft YaHei",sans-serif';s.textBaseline='middle';s.textAlign='center'
+ let str='在海浪叫醒你之前'
+ for(let i=0;i<str.length;i++)s.fillText(str[i],21+26*i,16)
+ const pixels=s.getImageData(0,0,224,32).data
+ const pts=[];for(let i=0;i<224*32;i++)if(pixels[4*i+3]>112)pts.push([i%224,Math.floor(i/224)+17])
+ for(let [d,r,c] of [[2,1,'#1d153b'],[0,1,'#241a49'],[1,0,'#cf6b44'],[0,0,'#ffecab']]){
+  for(let [x,y] of pts)rect(x-r,y+d-r,r*2+1,r*2+1,d===0&&!r&&y<35?'#fffde8':c,k)
+ }
+ let shell=['....bbbbbb....','..bbwwwwwwbb..','.bwppwppwppwb.','bwpppwppwpppwb','bwpwpwppwpwpwb','bppwpwppwpwppb','bppwppwwppwppb','.bppwpwwpwppb.','..bppwppwppb..','...bppwwppb...','....bwwwwb....','....bbbbbb....']
+ shell.forEach((r,y)=>[...r].forEach((v,x)=>{if(v!=='.')rect(105+x,y+2,1,1,{b:'#251d46',w:'#fff5c6',p:'#ff996c'}[v],k)}))
+ for(let a of [-1,1]){
+  for(let i=0;i<3;i++)rect(112+a*(13+i*4)-(a<0?4:0),7,4,1,'#ffe692',k)
+  spark(112+a*30,7,2,'#ffdf86',k);spark(112+a*39,7,1,'#fff3bc',k)
+ }
+}
+
+const {qs,results,intro,outro,shore}={"qs":[[["「听，是海浪的声音。」","「你看，海上有个小小的光点。一闪一闪的，正往这边漂过来呢。」","「是什么颜色的呀？」"],["红色！像一小簇跳来跳去的火苗。","蓝色的。很安静，很漂亮。","刚冒出头来的嫩芽那种绿。","咦？刚刚明明还是粉红色的……"]],[["「镇上的布告栏前，挤满了想当探险队员的家伙。」","「你好不容易才挤进去。结果呢，才看了一眼，就有张招募单让你舍不得走了。」","「上面写了什么？」"],["「目标是迷宫最深处！我们要当第一个到那儿的探险队！」","「有张古地图。上面的字，一个也看不懂。求助！」","「想找个搭档。要是能一直一起旅行就好了。」","「目的地？嗯……明天出发的时候再想吧！」"]],[["「迷宫的岔路口，有块长得很像饭团的石头。」","「走啊走啊，前面又有一块。」","「再走一会儿……」","「啊，饭团。」","「……这都第三回了。怎么办？」"],["就剩那边的陡坡没爬过了。好，我先上去！","给它画张脸吧。下次就知道是不是同一块了。","先等等。走在最后面的伙伴，刚才是不是在叫我？","「开饭啦——！」……说不定会有谁答应呢？"]],[["「今天放假！午饭也吃饱了！」","「到晚饭为止，还有好长一段时间呢。你想做点什么？」"],["再去训练场比一次。昨天真的就差那么一点点！","坐到窗边，把借来的探险日记一口气看完。","朋友今天坐船回来。带上冰凉的树果汁去接它吧。","啊，谁的气球飞走了。跟去看看好了。"]],[["喀哒。","「……糟了。」","「搭档一脚踩中了机关。头顶的石门慢慢落了下来，偏偏它的背包带又卡在了门缝里。」","「『对不起、对不起，都怪我……』」","「搭档好像慌了手脚。你会怎么跟它说？」"],["「我来顶住！快，趁现在把带子解开！」","「等等，带子上有个扣子。对，就是那个。解开试试？」","「没事，看着我。数到三，我们一起拉。来，一、二……」","「呐，刚才那个机关……再踩一下，门会不会就开了？」"]],[["「那么，最后一问。」","「你和搭档一起，去了好多好多地方。」","「旅行到了最后一天。明天，就要回家了。」","「这时候你发现，相机还能再拍一张。」","「……你想把什么拍下来呢？」"],["山顶上那面小小的队旗。我们真的爬上来了啊！","石壁上那行奇怪的字。回去以后，一定要把它弄明白。","大家围在一起吃晚饭的样子。啊，先别拍！拍照的也要进来！","「来，给你。」让搭档拍吧。等照片洗出来再看。"]]],"results":[["说走就走",["「一听见『出发』，就已经跑得没影儿的那种吧？」","「不过，只要后面有人小小声地喊一句『等等我』……」","「第一个跑回来的，肯定也是你。」"],["小火龙","火稚鸡","小火焰猴","暖暖猪"],["杰尼龟","水跃鱼","波加曼","水水獭"],"一个探路，一个记得在岔口做记号"],["闲不住",["「连等人家搬梯子的工夫都等不了的那种？」","「树上的苹果够不着，就先跳一跳。还是够不着？那就助跑。还不行？拿个苹果丢上去！」","「……你这不是有苹果嘛！」"],["火球鼠","炎兔儿","呆火鳄","新叶喵"],["呱呱泡蛙","木守宫","泪眼蜥","润水鸭"],"谁先发现近路，谁就得意一整天"],["细心",["「打开宝箱以后，还会把里面的东西一件件拿出来，仔细看箱底的那种？」","「『这里，只有这里没沾到灰。』」","「……真的耶。原来放在这儿的，会是什么呢？」"],["杰尼龟","波加曼","水水獭","泪眼蜥"],["小火龙","火稚鸡","暖暖猪","炎兔儿"],"一个刚想出办法，另一个就说「好，我先试！」"],["有点机灵",["「玩捉迷藏的时候，会偷偷跟在抓人的家伙背后吧？」","「它往右转，你也往右转。它忽然回头，你就……噗。」","「对不起，换成我的话，早就笑出声了。」"],["水跃鱼","呱呱泡蛙","润水鸭","木守宫"],["火球鼠","小火焰猴","呆火鳄","火斑喵"],"一个引开守卫，一个趁机溜进去开门"],["让人安心",["「跟大家一起走夜路的时候，总会落在最后面的那种？」","「队伍里有个小不点，怎么走也跟不上大家。你就陪它慢慢走。」","「要是它问起你来，你大概会说……『我也走累了，正好。』」"],["妙蛙种子","草苗龟","哈力栗","新叶喵"],["皮卡丘","火稚鸡","小火龙","炎兔儿"],"平常总照顾人的那一位，偶尔也会被拉出去玩"],["很会照顾人",["「朋友说『我不饿』，你就会把苹果切成一小块、一小块的吧？」","「说是『放在这儿，谁想吃就吃』。等回过神来，那家伙已经吃掉大半个了。」","「呵呵。它还以为你没发现呢。」"],["菊草叶","藤藤蛇","木木枭","敲音猴"],["杰尼龟","水跃鱼","波加曼","伊布"],"你给它留晚饭，它替你把淋湿的地图晾好"],["好奇心旺盛",["「出门买个面包，都能逛上半天的那种吧？」","「回来一看，带了张旧地图，两颗亮晶晶的小石头，还有一个刚认识的朋友。」","「哇，真好啊。我也想跟你一起去！」","「……嗯？」","「面包呢？」"],["皮卡丘","敲音猴","火斑喵","润水鸭"],["伊布","妙蛙种子","草苗龟","杰尼龟"],"一个喜欢绕远路，另一个总记得带点心"],["不服输",["「今天没能爬到山顶，回去的路上就一句话也不说了吧？」","「我还在想，该怎么安慰你才好呢。」","「结果你一直在算，明天要几点起床，才能赶上山顶的日出。」","「真是的。害我白担心了。」"],["迷你龙","幼基拉斯","宝贝龙","圆陆鲨"],["皮卡丘","小火龙","单首龙","多龙梅西亚"],"今天都没爬上去，明天还约在老地方"],["爱出奇招",["「大家还在想办法开门的时候，你就一个人绕到围墙后面去了吧？」","「过了一会儿，咚咚、咚咚。有人在敲门。」","「『喂——是我啦！这扇门，从里面也打不开耶！』」","「……所以你到底是怎么进去的啊？」"],["铁哑铃","单首龙","黏黏宝","多龙梅西亚"],["心鳞宝","凉脊龙","圆陆鲨","宝贝龙"],"听完怪点子，搭档先问自己该躲在哪里"],["随遇而安",["「光是坐在屋檐下听雨，就能开开心心地过上一整个下午？」","「可是，要是有谁跑过来问你，『要不要去踩水呀？』……」","「啊，已经把鞋脱了。」"],["百变怪","伊布"],[],"临时改了计划，两位都能玩得尽兴"]],"intro":["哗啦……哗啦……","「喂——听得见吗？」","「啊，太好了。还以为要再大声一点才行呢。」","「那个……趁你还没醒，能陪我聊一会儿吗？」","「就六个问题。很快的。」","「咦？刚才那两个也要算进去？」","「……好严格啊。」","「那、那么，第一问！」"],"outro":["「嗯。决定了。」","「要是你变成了宝可梦，一定很适合这个样子。」","**〔种族〕**","「怎么样？有点像你吧？」","**嗯，挺喜欢的！　／　唔……再看看别的吧**","「那么，要是从明天起，就要出去旅行了……」","「你希望谁走在你身边呢？」","*先展示推荐搭档，选中后可换。*","「〔搭档种族〕啊。」","「嘿嘿。总觉得，你们俩会很合得来呢。」","哗啦……哗啦……","「啊，等一下！还有件很要紧的事，差点就忘了。」","「你的名字，能告诉我吗？」","*输入名字。*","「〔名字〕……嗯，记住了。」","「……啊。」","「一不小心，问了第七个。」","「那就算我欠你一个吧。下次见面，换你问我，好不好？」","「……」","「糟了，第八个。」","哗啦——","「喂——听得见吗？」","这回，声音就在耳边。"],"shore":["冰凉的海水从〔名字〕身下退了下去。","一只杰尼龟正弯着腰，凑得很近。挂在它脖子上的旧相机晃来晃去，眼看就要撞上〔名字〕的脑门了。","「啊，醒了！」","「太好啦……刚才怎么叫你都没反应，我还以为……」","又一阵浪扑上来。杰尼龟连忙把相机高高举过头顶。","「呜哇，好险好险。差一点就……」","一张白纸贴着它的脚边，慢悠悠地漂了过去。","「……啊。」","「我的报名表——！」","杰尼龟追了两步，一把捞起那张纸。墨水已经洇开了，只剩下「探险队」几个字还勉强能认。","「又得去公会要一张了……这都第三张了啊……」","它捏着湿淋淋的报名表，忽然回过头来。","「啊，对不起！把你晾在一边了。」","「我是杰尼龟。你呢？」","它迟疑了一下，把声音放轻了些。","「自己的名字……还记得吗？」"]}
+const rankOf=s=>{
+ const w=s,c=t=>w.split(t).length-1
+ const [a,b,k,d]=[...'ABCD'].map(c),n=new Set(w).size
+ if(a>=2&&b>=2&&a+b>=5&&w[5]==='A')return 8
+ if(a>=2&&d>=2&&a+d>=5&&w[4]==='D')return 9
+ if((new Set(w.slice(0,4)).size===4&&w[4]!==w[5])||(d>=3&&w[1]==='D'&&n>=3))return 10
+ const rank=[...'ABCD'].sort((x,y)=>c(y)-c(x)||w.lastIndexOf(y)-w.lastIndexOf(x))
+ const [p,q]=rank
+ return p==='A'?(q==='D'&&d>=2?2:1):p==='B'?(q==='D'&&d>=2?4:3):p==='C'?(q==='B'&&b>=2?6:5):7
+};
+const screenEl=$('screen'),app=$('app');
+if(window.self!==window.top)document.documentElement.classList.add('embed')
+let step=0,answer=[],me='',pal='',who='',letter='',lastKey='',expanded=false
+const all=[...new Set(results.flatMap(row=>[...row[2],...row[3]]))]
+function node(tag,cls,text,root){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;if(root)root.append(e);return e}
+function button(root,caption,fn,cls='quiet'){
+ let el=node('button',cls,undefined,root);el.type='button'
+ if(cls==='action')node('span','',caption,el);else el.textContent=caption
+ el.onclick=fn;return el
+}
+function say(root,lines){let div=node('div','lines',undefined,root);for(let s of lines)node('p',s.startsWith('哗')?'ambient':'',s,div)}
+function go(n){step=n;expanded=false;draw()}
+function back(){if(step>0)go(step-1)}
+function reset(){answer=[];me=pal=who=lastKey=letter='';go(0)}
+function voice(line){return line.replaceAll('〔名字〕',()=>who).replaceAll('〔搭档种族〕',()=>pal)}
+function coast(){
+ if(pal==='杰尼龟')return [shore.slice(0,6).map(voice),shore.slice(6).map(voice)]
+ return [[voice(shore[0]),'一只'+pal+'就在旁边。','「啊，醒了！」','「太好了……刚才怎么叫你都没反应。我都打算跑去镇上喊人了。」','一阵风贴着沙滩刮过。有什么东西在半空打了个转，啪地一下，落在了两人中间。'],
+ ['那是一张被海水浸湿的纸。纸上只剩下「探险队」几个字还勉强能认。','「啊！我的报名表……」',pal+'望了望那张纸，又看了看'+who+'。','「算了。等下再去公会要一张就好。」','「我叫'+pal+'。你呢？」','「……自己的名字，还记得吗？」']]
+}
+function buildLetter(r){
+ return '第一章·海岸来客。我的名字是'+who+'，原本是人类，醒来后变成了'+me+'。梦里的评语是“'+r[0]+'”。\n宝藏镇附近的海滩上，初次见面的'+pal+'叫醒了我。它的公会报名表被海水打湿了，刚问我还记不记得自己的名字。\n从这里接着写，留给我自己回答。'
+}
+async function pass(copy){
+ const value=$('draft').value.trim(),hint=$('msg');if(!value){hint.textContent='还没有写开场文字。';return}
+ try{
+  if(copy){
+   if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value)
+   else{$('draft').select();if(!document.execCommand('copy'))throw Error()}
+   hint.textContent='开场文字已复制。'
+  }else{
+   let ok=await window.huohu.insertInput(value);if(ok===false)throw Error()
+   hint.textContent='请到聊天框核对后发送。编辑预览中可用复制。'
+  }
+ }catch{$('draft').focus();$('draft').select();hint.textContent='文字已选中，请手动复制到聊天框。'}
+}
+function draw(){
+ const home=step===0;app.classList.toggle('home',home);screenEl.replaceChildren()
+ late=step>=14
+ if(home){
+  const title=node('div','',undefined,screenEl);title.id='cover'
+  const name=node('h1','',undefined,title);name.setAttribute('aria-label','在海浪叫醒你之前')
+  const mark=node('canvas','',undefined,name);mark.id='logo';mark.width=224;mark.height=51;mark.textContent='在海浪叫醒你之前';logo()
+  node('p','','海岸来客　·　序章',title).id='intro'
+  const play=node('div','',undefined,screenEl);play.id='start';button(play,'开始问答',()=>go(1),'action').id='begin'
+ }else{
+  const box=node('section','',undefined,screenEl);box.id='box'
+  const panel=node('div','paper',undefined,node('div','rim',undefined,box))
+  const bar=node('div','bar',undefined,panel)
+  const q=step-3,quiz=q>=0&&q<6
+  const title=quiz?'第'+'一二三四五六'[q]+'问':step<=2||step===13?'梦里的声音':(['梦里的回答','你的模样','初遇的搭档','你的名字','','海浪声','海岸来客','海岸来客','从这里出发'][step-9])
+  node('div','tag',title,bar)
+  const count=node('span','count','',bar)
+  if(quiz){count.setAttribute('aria-label','共六问');for(let j=0;j<6;j++)node('i',j<q?'passed':j===q?'here':'',undefined,count)}
+  else if(step>9&&step<=12)count.textContent=(step-9)+' / 3'
+  const main=node('div','',undefined,panel),foot=node('div','foot',undefined,panel)
+  button(foot,step===1?'‹ 回到开头':'‹ 上一步',back).id='back'
+  const next=(text='继续',func=()=>go(step+1))=>button(foot,text,func,'action').id='next'
+  const r=step>=9?results[rankOf(answer.join(''))-1]:null
+  if(step<3){
+   say(main,step===1?intro.slice(0,5):intro.slice(5));next(step===1?'听下去':'第一问')
+  }else if(quiz){
+   const [lines,opts]=qs[q];say(main,lines)
+   const list=node('div','choices',undefined,main)
+   opts.forEach((text,i)=>{
+    const id='ABCD'[i],btn=button(list,'',()=>{
+     if(answer[q]!==id){answer.length=q;me=pal=''}
+     answer[q]=id;go(step+1)
+    },'opt')
+    btn.setAttribute('aria-pressed',String(answer[q]===id));node('b','',id,btn);node('span','',text,btn)
+   })
+  }else if(step===9){
+   node('h2','',r[0],main);say(main,['「嗯，嗯。原来如此。」','「让我猜猜看哦。你啊……」',...r[1]]);next('看看我的模样')
+  }else if(step===10||step===11){
+   const self=step===10
+   let options=self?r[2]:r[3].length?r[3]:[me==='伊布'?'皮卡丘':'伊布','迷你龙']
+   if(!self)options=options.filter(a=>a!==me)
+   say(main,self?outro.slice(0,2):outro.slice(5,7))
+   const list=node('div','choices short',undefined,main)
+   const pick=name=>{if(self){if(name!==me)pal='';me=name}else pal=name;go(step+1)}
+   options.forEach((name,i)=>{
+    const opt=button(list,'',()=>pick(name),'opt');opt.setAttribute('aria-pressed',String((self?me:pal)===name))
+    node('b','','ABCD'[i],opt);node('span','',name,opt)
+   })
+   if(!self&&r[2].includes(me))node('p','note',r[4]+'。',main)
+   const more=node('div','',undefined,main)
+   let toggle=button(foot,'再看看别的',()=>{
+    expanded=!expanded;more.replaceChildren();toggle.textContent=expanded?'收起来':'再看看别的'
+    if(!expanded)return
+    const label=node('label','','其他选择',more);label.htmlFor='extra'
+    const extra=node('select','',undefined,more);extra.id='extra'
+    const chosen=self?me:pal
+    extra.add(new Option('选一个喜欢的种族',''))
+    for(let name of all)if(!options.includes(name)&&(self||name!==me))extra.add(new Option(name,name,false,name===chosen))
+    button(more,'就这个！',()=>{if(extra.value)pick(extra.value);else extra.focus()})
+    extra.focus()
+   })
+  }else if(step===12){
+   say(main,outro.slice(8,13).map(voice))
+   let input=node('input','',undefined,main);input.id='myName';input.autocomplete='off';input.placeholder='你的名字';input.setAttribute('aria-label','名字');input.value=who
+   input.oninput=()=>{who=input.value;$('msg').textContent=''}
+   node('p','',undefined,main).id='msg';$('msg').setAttribute('role','status')
+   function accept(){who=input.value.trim();if(!who||[...who].length>20){$('msg').textContent='写下 1 到 20 个字的名字吧。';input.focus();return}go(13)}
+   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();accept()}}
+   next('告诉它',accept)
+  }else if(step===13){say(main,outro.slice(14,20).map(voice));next('听见海浪')
+  }else if(step===14){say(main,outro.slice(20));next('睁开眼睛')
+  }else if(step===15||step===16){say(main,coast()[step-15]);next(step===15?'继续':'准备回应')
+  }else{
+   const key=JSON.stringify([who,me,pal,r[0]])
+   if(key!==lastKey){letter=buildLetter(r);lastKey=key}
+   node('h2','',who+' · '+me,main)
+   node('p','',r[0]+'　/　初遇 '+pal,main)
+   let label=node('label','','带入聊天的开场文字，可以修改',main);label.htmlFor='draft'
+   let draft=node('textarea','',undefined,main);draft.id='draft';draft.rows=5;draft.value=letter;draft.oninput=()=>{letter=draft.value;$('msg').textContent=''}
+   let hint=node('p','','',main);hint.id='msg';hint.setAttribute('role','status')
+   if(typeof window.huohu?.insertInput==='function'){button(foot,'复制',()=>pass(true));next('填入聊天框',()=>pass(false))}
+   else next('复制开场文字',()=>pass(true))
+   button(panel,'重新答题',()=>{if(confirm('要清空这次问答，回到最初的海滩吗？'))reset()}).id='again'
+  }
+ }
+ screenEl.focus({preventScroll:true});window.scrollTo(0,0)
+ requestAnimationFrame(()=>{landscape()})
+}
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return
+ let key=e.key.toLowerCase()
+ let i='abcd'.indexOf(key)
+ if(i>=0&&key.length===1&&step>=3&&step<=11)document.querySelectorAll('.opt')[i]?.click()
+ else if(key==='escape'&&step>0)back()
+ else if(key==='enter'&&e.target.tagName!=='BUTTON'&&step<17)($('next')||$('begin'))?.click()
+})
+new ResizeObserver(landscape).observe(sea)
+draw();motion()
+</script>
+</body></html>
