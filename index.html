@@ -318,8 +318,8 @@ function profile(){
  add(story,'h2','',r[0]);add(story,'p','',r[1].map(plain).join(''))
  cards(p,true)
  if(recommendations('self').includes(me)&&recommendations('partner').includes(partner))add(p,'p','hint',r[4]+'。')
- let form=add(p,'form');form.onsubmit=e=>{
-  e.preventDefault();nameText=field.value.trim()
+ let form=add(p,'section');const accept=()=>{
+  nameText=field.value.trim()
   if(!nameText||Array.from(nameText).length>20){msg.textContent='请填写 1 到 20 个字的名字。';field.focus();return}
   go('summary')
  }
@@ -328,7 +328,8 @@ function profile(){
  field.oninput=()=>{nameText=field.value;msg.textContent=''}
  const msg=add(block,'div','alert');msg.setAttribute('role','status')
  const bar=add(form,'div','actions');button(bar,'quiet','重新填写',()=>{at=0;answers=me=partner=letter=lastPair='';go('questions')})
- add(bar,'button','primary','生成开场文字').id='confirm'
+ button(bar,'primary','生成开场文字',accept,'confirm')
+ field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();accept()}}
 }
 function catalog(){
  const self=role==='self',p=content('种族图鉴',()=>go('profile'))
